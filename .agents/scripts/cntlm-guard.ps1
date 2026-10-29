@@ -17,6 +17,7 @@ param(
     [string]$ConfigPath = 'C:\tools\cntlm\cntlm.ini',
     [int]$MaxRestarts = 3,
     [int]$WindowMinutes = 60,
+    [int]$CooldownMinutes = 10,
     [int]$StartWaitSeconds = 10,
     [string]$Root = '',
     [string]$ProxyConfig = '',
@@ -45,8 +46,39 @@ function Write-CntlmLog {
     } catch { }
 }
 
-function Test-CntlmPort {
-    param([string]$TargetHost = '127.0.0.1', [int]$Port = 3128, [int]$TimeoutMs = 1500)
+function Write-CntlmAlert {
+    param([string]$RootValue, [string]$Message, [int]$ThrottleMinutes = 60)
+    try {
+        $alertDir = Join-Path $RootValue '.memory\alerts'
+        if (-not (Test-Path -LiteralPath $alertDir)) { New-Item -ItemType Directory -Path $alertDir -Force -ErrorAction Stop | Out-Null }
+        $marker = Join-Path $alertDir 'cntlm-alert.last'
+        if (Test-Path -LiteralPath $marker) {
+            $last = (Get-Item -LiteralPath $marker).LastWriteTime
+            if (((Get-Date) - $last).TotalMinutes -lt $ThrottleMinutes) { return $false }
+        }
+        [IO.File]::WriteAllText($marker, (Get-Date).ToString('o'), (New-Object System.Text.UTF8Encoding($false)))
+        $outbox = Join-Path $RootValue '.memory\outbox'
+        if (-not (Test-Path -LiteralPath $outbox)) { New-Item -ItemType Directory -Path $outbox -Force -ErrorAction Stop | Out-Null }
+        $now = Get-Date
+        $id = 'cntlm-' + $now.ToString('yyyyMMdd-HHmmss')
+        $msg = [ordered]@{
+            id         = $id
+            from       = 'cntlm-guard'
+            to         = 'telegram'
+            type       = 'alert'
+            priority   = 'high'
+            payload    = $Message
+            status     = 'alert'
+            created    = $now.ToString('o')
+            finishedAt = $now.ToString('o')
+            response   = $Message
+        }
+        [IO.File]::WriteAllText((Join-Path $outbox ($id + '.json')), ($msg | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+        return $true
+    } catch { return $false }
+}
+
+function Test-CntlmPort {    param([string]$TargetHost = '127.0.0.1', [int]$Port = 3128, [int]$TimeoutMs = 1500)
     if ($Port -lt 1 -or $Port -gt 65535) { return $false }
     if ([string]::IsNullOrWhiteSpace($TargetHost)) { $TargetHost = '127.0.0.1' }
     if ($TimeoutMs -lt 100) { $TimeoutMs = 100 }
@@ -191,6 +223,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     $rootValue = Get-CntlmRoot -RootValue $Root
     if ([string]::IsNullOrWhiteSpace($LogFile)) { $LogFile = Join-Path $rootValue '.memory\cntlm-guard.log' }
     if ([string]::IsNullOrWhiteSpace($StateFile)) { $StateFile = Join-Path $rootValue '.memory\cntlm-guard.state.json' }
+    $AlertFile = Join-Path $rootValue '.memory\alerts\cntlm-alerts.log'
 
     # Proxy mode (default off): when off, cntlm is not required and its absence
     # is healthy, so the guard must not report a fault nor restart anything.
@@ -262,10 +295,23 @@ if ($MyInvocation.InvocationName -ne '.') {
     Write-Host ("budget  : {0}/{1} restart(s) in last {2} min" -f $windowCount, $MaxRestarts, $WindowMinutes)
 
     if ($breaker) {
-        Write-Host ("circuit breaker OPEN: {0} >= {1} restart(s) in {2} min window - refusing to act." -f $windowCount, $MaxRestarts, $WindowMinutes)
-        Write-Host 'STATUS: breaker-open'
-        Write-CntlmLog -Path $LogFile -Line ("BREAKER open count={0} max={1}" -f $windowCount, $MaxRestarts)
-        exit 3
+        $lastRestart = $null
+        if ($times.Count -gt 0) { $lastRestart = @($times | Sort-Object)[-1] }
+        $cooledDown = $true
+        if ($lastRestart) {
+            $cooledDown = ((Get-Date) - [datetime]$lastRestart).TotalMinutes -ge $CooldownMinutes
+        }
+        if ($cooledDown) {
+            Write-Host ("circuit breaker OPEN ({0}/{1} in {2} min) but cooldown {3} min elapsed - attempting one more restart." -f $windowCount, $MaxRestarts, $WindowMinutes, $CooldownMinutes)
+            Write-CntlmLog -Path $LogFile -Line ("BREAKER open cooldown-elapsed attempt count={0}" -f $windowCount)
+        } else {
+            Write-Host ("circuit breaker OPEN: {0} >= {1} restart(s) in {2} min window - retry after {3} min cooldown." -f $windowCount, $MaxRestarts, $WindowMinutes, $CooldownMinutes)
+            Write-Host 'STATUS: breaker-open'
+            Write-CntlmLog -Path $LogFile -Line ("BREAKER open count={0} max={1}" -f $windowCount, $MaxRestarts)
+            Write-CntlmLog -Path $AlertFile -Line ("ALERT cntlm DOWN; breaker open {0}/{1}; cooldown {2}m not elapsed" -f $windowCount, $MaxRestarts, $CooldownMinutes)
+            Write-CntlmAlert -RootValue $rootValue -Message ("cntlm DOWN: breaker open {0}/{1} in {2} min; retry after {3} min cooldown" -f $windowCount, $MaxRestarts, $WindowMinutes, $CooldownMinutes) | Out-Null
+            exit 3
+        }
     }
 
     if ($owned.Count -eq 0) {
@@ -330,7 +376,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     $argList = @('-c')
     if ($ConfigPath -match '\s') { $argList += ('"' + $ConfigPath + '"') } else { $argList += $ConfigPath }
     try {
-        Start-Process -FilePath $exePath -ArgumentList $argList -WorkingDirectory $AllowedDir -ErrorAction Stop | Out-Null
+        Start-Process -FilePath $exePath -ArgumentList $argList -WorkingDirectory $AllowedDir -WindowStyle Hidden -ErrorAction Stop | Out-Null
     } catch {
         Write-Host ('failed to start cntlm: ' + $_.Exception.Message)
         Write-Host 'STATUS: restart-failed'
@@ -352,5 +398,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     }
     Write-Host 'STATUS: restart-failed'
     Write-CntlmLog -Path $LogFile -Line ('RESTART failed stopped={0}' -f $stopped)
+    Write-CntlmLog -Path $AlertFile -Line ('ALERT cntlm restart failed (stopped={0})' -f $stopped)
+    Write-CntlmAlert -RootValue $rootValue -Message ('cntlm restart FAILED (stopped={0}); proxy still down' -f $stopped) | Out-Null
     exit 4
 }

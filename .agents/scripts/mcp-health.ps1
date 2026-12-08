@@ -89,6 +89,10 @@ function Invoke-BackendProbe {
     foreach ($k in $proxyKeys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k, "Process") }
     foreach ($k in $proxyKeys) { [Environment]::SetEnvironmentVariable($k, "", "Process") }
 
+    $caPath = Join-Path $PSScriptRoot '..\config\certs\minsk-energo-root.pem'
+    $savedCa = [Environment]::GetEnvironmentVariable("NODE_EXTRA_CA_CERTS", "Process")
+    if (Test-Path -LiteralPath $caPath) { [Environment]::SetEnvironmentVariable("NODE_EXTRA_CA_CERTS", (Resolve-Path -LiteralPath $caPath).Path, "Process") }
+
     $lastDetail = ""
     try {
         $ms = $TimeoutSec * 1000
@@ -114,6 +118,7 @@ function Invoke-BackendProbe {
         }
     } finally {
         foreach ($k in $proxyKeys) { [Environment]::SetEnvironmentVariable($k, $saved[$k], "Process") }
+        [Environment]::SetEnvironmentVariable("NODE_EXTRA_CA_CERTS", $savedCa, "Process")
     }
     return [pscustomobject]@{ backendStatus = "FAIL"; backendDetail = $lastDetail }
 }

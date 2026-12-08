@@ -13,4 +13,7 @@ set GLOBAL_AGENT_HTTPS_PROXY=
 set GLOBAL_AGENT_NO_PROXY=
 set NO_PROXY=*
 set no_proxy=*
+rem Corporate TLS inspection (Minskenergo root) is absent from Node's bundled CA store.
+rem Trust the exported root so Node fetch does not fail with UNABLE_TO_VERIFY_LEAF_SIGNATURE.
+set NODE_EXTRA_CA_CERTS=%~dp0..\config\certs\minsk-energo-root.pem
 call "%APPDATA%\npm\context7-mcp.cmd" %*

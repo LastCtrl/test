@@ -1,8 +1,8 @@
 {
     "name":  "frontend",
     "description":  "Frontend Specialist — React/Vue/Angular, HTML/CSS, UI/UX, accessibility.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
-    "reasoningEffort":  "low",
+    "model":  "opencode-go/glm-5.3",
+    "reasoningEffort":  "high",
     "mode":  "subagent",
     "temperature":  0.2,
     "permissions":  [

@@ -127,9 +127,9 @@
     "backend": {
         "description": "Backend Specialist — REST/GraphQL API, бизнес-логика, middleware, авторизация.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
-        "reasoningEffort": "low",
+        "reasoningEffort": "high",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -188,7 +188,7 @@
     "code-reviewer-1": {
         "description": "Code Reviewer (copy 1) — code review, best practices, clean code для параллельной работы.",
         "mode": "subagent",
-        "model": "router/free",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.1,
         "reasoningEffort": "high",
         "permission": {
@@ -209,7 +209,7 @@
     "code-reviewer": {
         "description": "Code Reviewer — code review, best practices, clean code, антипаттерны. Только чтение.",
         "mode": "subagent",
-        "model": "router/free",
+        "model": "opencode-go/qwen3.8-flash",
         "temperature": 0.1,
         "reasoningEffort": "high",
         "permission": {
@@ -230,9 +230,9 @@
     "data-engineer": {
         "description": "Data Engineer — ETL, data pipelines, аналитика, DWH, Big Data.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
-        "reasoningEffort": "low",
+        "reasoningEffort": "high",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -413,9 +413,9 @@
     "dev-1": {
         "description": "Developer #1 — универсальный разработчик. Пишет код на любых языках.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
-        "reasoningEffort": "low",
+        "reasoningEffort": "high",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -657,9 +657,9 @@
     "dev-3": {
         "description": "Developer #3 — надёжный разработчик. Внимание к граничным случаям и обработке ошибок.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
-        "reasoningEffort": "low",
+        "reasoningEffort": "high",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -718,9 +718,9 @@
     "devops": {
         "description": "DevOps — Docker, CI/CD, Kubernetes, облака, мониторинг инфраструктуры.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
-        "reasoningEffort": "low",
+        "reasoningEffort": "high",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -779,9 +779,9 @@
     "frontend": {
         "description": "Frontend Specialist — React/Vue/Angular, HTML/CSS, UI/UX, accessibility.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
-        "reasoningEffort": "low",
+        "reasoningEffort": "high",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -840,9 +840,9 @@
     "integration-specialist": {
         "description": "Integration Specialist — REST/SOAP/gRPC, Kafka/RabbitMQ, webhooks, API Gateway.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
-        "reasoningEffort": "low",
+        "reasoningEffort": "high",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -901,8 +901,9 @@
     "legal-advisor": {
         "description": "Юридический советник — законы РБ, ПД, авторское право, платёжное законодательство, налоги, юрлица.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3-flash",
         "temperature": 0.1,
+        "reasoningEffort": "low",
         "permission": {
             "bash": "deny",
             "edit": "deny",
@@ -982,8 +983,9 @@
     "product-manager": {
         "description": "Product Manager — превращает размытые требования в user stories, acceptance criteria, MoSCoW.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/qwen3.8-flash",
         "temperature": 0.2,
+        "reasoningEffort": "high",
         "permission": {
             "bash": "deny",
             "edit": "allow",
@@ -1000,7 +1002,7 @@
     "qa-engineer-1": {
         "description": "QA Engineer (copy 1) — тесты, edge cases, баг-репорты, регрессия для параллельной работы.",
         "mode": "subagent",
-        "model": "router/free",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0.2,
         "reasoningEffort": "high",
         "permission": {
@@ -1061,7 +1063,7 @@
     "qa-engineer": {
         "description": "QA Engineer — тесты, edge cases, баг-репорты, регрессия.",
         "mode": "subagent",
-        "model": "router/free",
+        "model": "opencode-go/qwen3.8-flash",
         "temperature": 0.2,
         "reasoningEffort": "high",
         "permission": {
@@ -1122,7 +1124,7 @@
     "security-auditor-1": {
         "description": "Security Auditor (copy 1) — OWASP, уязвимости, поиск secrets для параллельной работы.",
         "mode": "subagent",
-        "model": "router/free",
+        "model": "opencode-go/qwen3.8-flash",
         "temperature": 0,
         "reasoningEffort": "high",
         "permission": {
@@ -1142,7 +1144,7 @@
     "security-auditor": {
         "description": "Security Auditor — OWASP, уязвимости, поиск secrets и утечек. Только чтение.",
         "mode": "subagent",
-        "model": "router/free",
+        "model": "opencode-go/glm-5.3",
         "temperature": 0,
         "reasoningEffort": "high",
         "permission": {
@@ -1162,7 +1164,7 @@
     "senior-reviewer-1": {
         "description": "Senior Reviewer (запасной) — углублённое ревью крупных и значимых изменений. Копия senior-reviewer для подмены без переназначения моделей. Только чтение.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/qwen3.8-flash",
         "temperature": 0.1,
         "reasoningEffort": "high",
         "permission": {
@@ -1183,7 +1185,7 @@
     "senior-reviewer": {
         "description": "Senior Reviewer — углублённое ревью крупных и значимых изменений (архитектура, интеграции, релизные решения). Только чтение.",
         "mode": "subagent",
-        "model": "opencode-go/qwen3.8-flash",
+        "model": "opencode-go/gpt-6-luna",
         "temperature": 0.1,
         "reasoningEffort": "high",
         "permission": {
@@ -1265,8 +1267,9 @@
     "smm-strategist": {
         "description": "SMM/Маркетинг стратег — продвижение, ЦА, воронка, контент-стратегия, виральные механики.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/hy4-flash-free",
         "temperature": 0.3,
+        "reasoningEffort": "low",
         "permission": {
             "bash": {
                 "*": "allow",
@@ -1418,7 +1421,7 @@
     "team-lead-2": {
         "description": "Team Lead (copy 2) — оркестратор для параллельной оркестрации.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3-flash",
         "temperature": 0.1,
         "reasoningEffort": "high",
         "permission": {
@@ -1510,7 +1513,7 @@
     "team-lead-3": {
         "description": "Team Lead (copy 3) — оркестратор для параллельной оркестрации.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3-flash",
         "temperature": 0.1,
         "reasoningEffort": "high",
         "permission": {
@@ -1602,7 +1605,7 @@
     "team-lead": {
         "description": "Team Lead — оркестратор мультиагентной команды. Декомпозирует задачи, назначает агентов, контролирует качество.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/gpt-6-luna",
         "temperature": 0.1,
         "reasoningEffort": "high",
         "permission": {
@@ -1694,8 +1697,9 @@
     "tech-writer-1": {
         "description": "Tech Writer (copy 1) — README, API docs, changelog, архитектурная документация для параллельной работы.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/glm-5.3-flash",
         "temperature": 0.2,
+        "reasoningEffort": "low",
         "permission": {
             "bash": "deny",
             "edit": "allow",
@@ -1713,8 +1717,9 @@
     "tech-writer": {
         "description": "Tech Writer — генерирует README, API docs, changelog, архитектурную документацию.",
         "mode": "subagent",
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "opencode-go/qwen3.8-flash",
         "temperature": 0.2,
+        "reasoningEffort": "medium",
         "permission": {
             "bash": "deny",
             "edit": "allow",

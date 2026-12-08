@@ -1,7 +1,8 @@
 {
     "name":  "smm-strategist",
     "description":  "SMM/Маркетинг стратег — продвижение, ЦА, воронка, контент-стратегия, виральные механики.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
+    "model":  "opencode-go/hy4-flash-free",
+    "reasoningEffort": "low",
     "mode":  "subagent",
     "temperature":  0.3,
     "permissions":  [

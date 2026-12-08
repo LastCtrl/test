@@ -1,8 +1,8 @@
 {
     "name":  "devops",
     "description":  "DevOps — Docker, CI/CD, Kubernetes, облака, мониторинг инфраструктуры.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
-    "reasoningEffort":  "low",
+    "model":  "opencode-go/glm-5.3",
+    "reasoningEffort":  "high",
     "mode":  "subagent",
     "temperature":  0.2,
     "permissions":  [

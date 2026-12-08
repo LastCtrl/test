@@ -1,8 +1,8 @@
 {
     "name":  "data-engineer",
     "description":  "Data Engineer — ETL, data pipelines, аналитика, DWH, Big Data.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
-    "reasoningEffort":  "low",
+    "model":  "opencode-go/glm-5.3",
+    "reasoningEffort":  "high",
     "mode":  "subagent",
     "temperature":  0.2,
     "permissions":  [

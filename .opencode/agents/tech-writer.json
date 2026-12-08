@@ -1,7 +1,8 @@
 {
     "name":  "tech-writer",
     "description":  "Tech Writer — генерирует README, API docs, changelog, архитектурную документацию.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
+    "model":  "opencode-go/qwen3.8-flash",
+    "reasoningEffort": "medium",
     "mode":  "subagent",
     "temperature":  0.2,
     "permissions":  [

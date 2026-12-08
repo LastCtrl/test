@@ -53,7 +53,7 @@ description: "Фаза planning методологии Superpowers (obra) для
 ### Выходной артефакт
 Формат записи в CONTEXT-BUFFER.md:
 ```
-[TIME] <agent> → team-lead:
+[2026-12-04 13:40] <agent> → team-lead:
 TYPE: update | PRIORITY: medium
 CONTENT: |
   ## Planning

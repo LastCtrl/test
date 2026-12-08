@@ -1,7 +1,7 @@
 {
     "name":  "code-reviewer",
     "description":  "Code Reviewer — code review, best practices, clean code, антипаттерны. Только чтение.",
-    "model":  "router/free",
+    "model":  "opencode-go/qwen3.8-flash",
     "reasoningEffort":  "high",
     "mode":  "subagent",
     "temperature":  0.1,

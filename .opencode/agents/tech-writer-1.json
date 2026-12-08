@@ -1,7 +1,8 @@
 {
     "name":  "tech-writer-1",
     "description":  "Tech Writer (copy 1) — README, API docs, changelog, архитектурная документация для параллельной работы.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
+    "model":  "opencode-go/glm-5.3-flash",
+    "reasoningEffort": "low",
     "mode":  "subagent",
     "temperature":  0.2,
     "permissions":  [

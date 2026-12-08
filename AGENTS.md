@@ -2,13 +2,15 @@
 
 ## 1. Модели
 
-- **Разработчики** (dev-*, backend*, frontend, devops и пр.): `opencode-go/deepseek-v4.1-flash`, `reasoningEffort: low`.
-- **Проверяющие/QA** (code-reviewer(-1), qa-engineer(-1), security-auditor(-1)): `router/free` — локальный шлюз (`127.0.0.1:8899`), авто-фолбэк: opencode-go free (longcat/space-bunny) → openrouter free; `reasoningEffort: high`.
-- **Senior-ревьюеры** (senior-reviewer, senior-reviewer-1): `opencode-go/qwen3.8-flash` / `opencode-go/deepseek-v4.1-flash` — ПЛАТНЫЕ, согласованы (крупные/значимые приёмки); `reasoningEffort: high`.
-- **team-lead** (+копии): `opencode-go/deepseek-v4.1-flash`, `reasoningEffort: high`; модель интерактивной сессии меняется на лету через `/models` и `variant_cycle`.
-- Платные модели запрещены, КРОМЕ `opencode-go/*` для senior/team-lead (согласовано) и алиасов `router/strong|fast` (платные через шлюз — НЕ назначать дешёвым агентам).
-- Алиасы шлюза: `router/free` (free-цепочка), `router/strong` (opencode-go/deepseek), `router/fast` (opencode-go/qwen3.8-flash).
-- Шлюз: задача `agent-hq-gateway` + `gateway-guard.ps1` (в тике поллера). При падении шлюза проверяющие недоступны ≤1 тик; разработчики — нет (идут напрямую).
+- **Политика от 2026-11-30: только `opencode-go/*`; модели `opencode/*` запрещены.**
+- Распределение 32 агентов: `opencode-go/deepseek-v4.1-flash` — 9 (28%), `opencode-go/qwen3.8-flash` — 6 (19%), `opencode-go/glm-5.3` — 10 (31%), `opencode-go/glm-5.3-flash` — 4 (12.5%, замена Big Pickle: `opencode-go/big-pickle` недоступен, а `opencode/big-pickle` запрещён), `opencode-go/gpt-6-luna` — 2 (6%), `opencode-go/hy4-flash-free` — 1 (3%, единственный free-backup).
+- **Разработчики**: GLM 5.3 high (primary: dev-1, dev-3, backend, frontend, integration, devops, data-engineer); deepseek-v4.1-flash low (копии/рутина: dev-1-1, dev-2, dev-2-1, dev-3-1, backend-1, db, mobile, skill-surgeon).
+- **Проверяющие/QA**: qwen3.8-flash high (code-reviewer, qa-engineer, security-auditor-1, senior-reviewer-1) и GLM 5.3 high (code-reviewer-1, qa-engineer-1, security-auditor). `router/free` больше не используется — он давал upstream 404.
+- **Senior/team-lead**: `opencode-go/gpt-6-luna` high (team-lead, senior-reviewer); team-lead-1 — deepseek high; team-lead-2/3 — glm-5.3-flash high (платные, не free). Модель интерактивной сессии меняется через `/models`.
+- **Анти-самопроверка**: автор и единственный ревьюер не должны быть одной моделью. GLM-автор → обязательный qwen-ревьюер; deepseek-автор → qwen/GLM; qwen-автор → GLM. Крупные задачи — два ревьюера параллельно (qwen + GLM), финальный PASS — от модели другого семейства.
+- **Free**: только `smm-strategist` (`opencode-go/hy4-flash-free`) как backup; тимлиды и проверяющие — не free.
+- Платные модели разрешены только как `opencode-go/*` (согласовано); алиасы `router/strong|fast` не назначать дешёвым агентам.
+- Шлюз: задача `agent-hq-gateway` + `gateway-guard.ps1` — опционально; при падении разработчики идут напрямую, проверяющие используют прямые `opencode-go/*`, не `router/free`.
 - Реестр моделей: `model-registry.ps1` → `.memory/model-registry.json`; роутинг `model-router.ps1` (registry-first только для доказанно сломанных; здоровый/непроверенный configured сохраняется — инвариант §1).
 - Диагностика: `.agents/docs/mcp-status.md`, `.agents/docs/live-supervision-and-model-registry.md`.
 
@@ -54,7 +56,7 @@
 **Каждый агент в конце задачи ДОЛЖЕН записать в CONTEXT-BUFFER.md:**
 
 ```
-[TIME] <agent> → team-lead:
+[2026-12-04 13:40] <agent> → team-lead:
 TYPE: update | PRIORITY: medium
 CONTENT: <что сделано, какие файлы созданы/изменены>
 SKILLS_LOADED: [<список скиллов через запятую>]
@@ -63,7 +65,7 @@ COMPLIANCE: true
 STATUS: resolved
 ```
 
-**Важно:** `[TIME]` в шаблоне — **плейсхолдер**: замени его реальным временем, напр. `[2026-09-24 14:35]` — не копируй буквально.
+**Важно:** время в шаблоне — **пример**. Пиши реальную дату+время своих часов в формате `[YYYY-MM-DD HH:MM]`. Строку-плейсхолдер `[TIME]` буквально писать нельзя — такой отчёт считается невалидным и не проходит compliance-gate.
 
 Поля `SKILLS_LOADED` и `MCP_USED` — **ОБЯЗАТЕЛЬНЫ**.
 - Пустой массив = violation → qa-engineer ставит REJECT

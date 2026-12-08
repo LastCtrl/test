@@ -54,7 +54,7 @@ description: "Мета-скилл, обеспечивающий обязател
 Каждый агент ДОЛЖЕН записать в CONTEXT-BUFFER.md:
 
 ```
-[TIME] <agent> → team-lead:
+[2026-12-04 13:40] <agent> → team-lead:
 TYPE: update | PRIORITY: medium
 CONTENT: <что сделано>
 SKILLS_LOADED: [<список скиллов через запятую>]
@@ -63,6 +63,7 @@ COMPLIANCE: true
 STATUS: resolved
 ```
 
+Время пиши реальное (`[YYYY-MM-DD HH:MM]`); строку-плейсхолдер `[TIME]` буквально использовать нельзя.
 Поля `SKILLS_LOADED` и `MCP_USED` — ОБЯЗАТЕЛЬНЫ. Пустой массив = violation.
 
 ### 3. FALLBACK ПРАВИЛА

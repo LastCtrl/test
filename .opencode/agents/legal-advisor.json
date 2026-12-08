@@ -1,7 +1,8 @@
 {
     "name":  "legal-advisor",
     "description":  "Юридический советник — законы РБ, ПД, авторское право, платёжное законодательство, налоги, юрлица.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
+    "model":  "opencode-go/glm-5.3-flash",
+    "reasoningEffort": "low",
     "mode":  "subagent",
     "temperature":  0.1,
     "permissions":  [

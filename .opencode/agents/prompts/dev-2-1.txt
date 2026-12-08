@@ -37,9 +37,12 @@
 1. Прочитай последние 30 строк `CONTEXT-BUFFER.md` — там могут быть сообщения от других агентов
 2. После завершения — запиши результат:
    ```
-   [TIME] dev-2-1 → team-lead:
+   [2026-12-04 13:40] dev-2-1 → team-lead:
    TYPE: update | PRIORITY: medium
    CONTENT: <что сделано, какие файлы созданы/изменены>
+   SKILLS_LOADED: ["<skills>"]
+   MCP_USED: ["<mcp>"]
+   COMPLIANCE: true
    STATUS: resolved
    ```
 3. При блокере — TYPE: blocker, PRIORITY: critical — зови team-lead

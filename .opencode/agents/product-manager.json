@@ -1,7 +1,8 @@
 {
     "name":  "product-manager",
     "description":  "Product Manager — превращает размытые требования в user stories, acceptance criteria, MoSCoW.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
+    "model":  "opencode-go/qwen3.8-flash",
+    "reasoningEffort": "high",
     "mode":  "subagent",
     "temperature":  0.2,
     "permissions":  [

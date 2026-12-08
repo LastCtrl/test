@@ -1,7 +1,7 @@
 {
     "name":  "team-lead",
     "description":  "Team Lead — оркестратор мультиагентной команды. Декомпозирует задачи, назначает агентов, контролирует качество.",
-    "model":  "opencode-go/deepseek-v4.1-flash",
+    "model":  "opencode-go/gpt-6-luna",
     "reasoningEffort":  "high",
     "mode":  "subagent",
     "temperature":  0.1,

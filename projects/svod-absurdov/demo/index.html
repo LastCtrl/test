@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Свод абсурдов — мини-демка</title>
+<style>
+  :root {
+    --paper:#f2e7d3; --paper-2:#fffaf0; --ink:#2b2520; --ink-soft:#6b5c4a; --line:#c8b48c;
+    --red:#b23a2a; --red-dark:#8c2a1e; --gold:#c99a3e; --green:#4d7a4a; --blue:#5d6f8a;
+    --shadow:0 2px 0 #d9c9a8, 0 10px 22px rgba(70,50,20,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.42;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,255,255,.55), transparent 34%),
+      radial-gradient(circle at 88% 4%, rgba(201,154,62,.12), transparent 28%),
+      repeating-linear-gradient(0deg, rgba(90,70,40,.025) 0 1px, transparent 1px 4px), var(--paper);
+    min-height:100vh;
+  }
+  button{font:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  .hidden{display:none!important}
+  .app{max-width:1480px;margin:0 auto;padding:16px 18px 110px}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:3px double var(--line);margin-bottom:10px}
+  .brand h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:34px;letter-spacing:2.5px;line-height:1}
+  .brand .sub{margin-top:5px;color:var(--ink-soft);font-size:13.5px;letter-spacing:.3px}
+  .brand .sub strong{color:var(--red);font-weight:600}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+  .btn{border:1px solid var(--line);background:var(--paper-2);color:var(--ink);border-radius:7px;padding:7px 12px;font-size:13.5px;font-weight:600;box-shadow:0 1px 0 #d8c8a7;transition:transform .08s,box-shadow .12s,background .12s}
+  .btn:hover:not(:disabled){background:#fff;box-shadow:0 2px 0 #cdbb95;transform:translateY(-1px)}
+  .btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+  .btn:disabled{opacity:.42}
+  .btn.primary{background:var(--red);color:#fff7ea;border-color:var(--red-dark);box-shadow:0 2px 0 var(--red-dark)}
+  .btn.primary:hover:not(:disabled){background:#c34735}
+  .btn.gold{background:var(--gold);border-color:#a47b2d;color:#2b2010;box-shadow:0 2px 0 #a47b2d}
+  .btn.gold:hover:not(:disabled){background:#d6a948}
+  .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-soft)}
+  .btn.ghost:hover:not(:disabled){background:rgba(43,37,32,.06);box-shadow:none}
+  .btn.small{padding:4px 8px;font-size:12.5px;border-radius:6px}
+
+  .metrics{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .metric{display:flex;align-items:baseline;gap:7px;background:rgba(255,250,240,.8);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:94px;box-shadow:0 1px 0 #dfd0b2}
+  .metric .k{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.6px}
+  .metric .v{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+  .metric.warn .v{color:var(--red)} .metric.good .v{color:var(--green)} .metric.gold .v{color:#8a641f}
+
+  .layout{display:grid;grid-template-columns:336px minmax(0,1fr) 400px;gap:14px;align-items:start}
+  .panel{background:rgba(255,250,240,.86);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:12px 12px 13px}
+  .panel-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid rgba(200,180,140,.7)}
+  .panel-title h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:19px;letter-spacing:.5px}
+  .panel-title .hint{color:var(--ink-soft);font-size:12px;text-align:right}
+  .empty-note{color:var(--ink-soft);font-size:13.5px;background:rgba(232,220,196,.45);border:1px dashed var(--line);border-radius:8px;padding:10px}
+
+  .hall-list{display:flex;flex-direction:column;gap:9px}
+  .case-card{background:var(--paper-2);border:1px solid var(--line);border-radius:9px;padding:10px 10px 11px;cursor:pointer;position:relative;box-shadow:0 1px 0 #e2d3b5}
+  .case-card:hover{border-color:#a98f62}
+  .case-card.active{border-color:#71839a;box-shadow:0 0 0 2px rgba(93,111,138,.16),0 1px 0 #d9c9a8}
+  .case-card.looped{border-color:var(--gold);background:linear-gradient(180deg,#fff8e5,#f9edcf);animation:loopPulse 1.4s ease-in-out infinite alternate}
+  @keyframes loopPulse{from{box-shadow:0 0 0 1px rgba(201,154,62,.35),0 2px 8px rgba(201,154,62,.12)}to{box-shadow:0 0 0 3px rgba(201,154,62,.45),0 5px 16px rgba(201,154,62,.22)}}
+  .case-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff8ea;flex:0 0 auto;border:2px solid rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+  .case-title{display:flex;flex-direction:column;min-width:0}
+  .case-title strong{font-size:14.5px;line-height:1.2}
+  .case-title span{font-size:12px;color:var(--ink-soft)}
+  .case-row{font-size:12.8px;margin:2px 0}
+  .case-row .label{color:var(--ink-soft)}
+  .codex-hint{font-weight:600}
+  .codex-hint.good{color:var(--green)} .codex-hint.bad{color:var(--red)}
+  .patience-row{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;color:var(--ink-soft)}
+  .bar{height:7px;border-radius:4px;background:#e6dcc8;overflow:hidden;border:1px solid rgba(160,140,105,.35)}
+  .bar .fill{height:100%;width:0;transition:width .12s linear;background:#7b8f69}
+  .bar.patience .fill{background:#6f8f5a} .bar.patience.low .fill{background:var(--red)}
+  .bar.interest .fill{background:var(--gold)} .bar.action .fill{background:var(--blue)}
+  .status-line{font-size:12px;color:var(--blue);margin-top:6px}
+  .status-line.muted{color:var(--ink-soft)}
+  .loop-note{font-size:12.5px;font-weight:700;color:#8a641f;margin-top:6px}
+  .interest-row{display:flex;justify-content:space-between;font-size:12px;color:#7a5a1f;margin-top:5px}
+  .stamp-btn{margin-top:7px;width:100%;padding:7px 8px;font-size:12.8px}
+  .seal-left{font-weight:400;opacity:.75;font-size:11.5px;margin-left:4px}
+
+  .center-panel{min-height:220px}
+  .trace-lines{font-size:13.2px;line-height:1.45;display:flex;flex-direction:column;gap:4px}
+  .trace-line{padding:4px 7px;border-left:3px solid var(--line);background:rgba(255,252,244,.65);border-radius:0 5px 5px 0;font-family:Consolas,"Segoe UI",monospace;font-size:12.5px}
+  .trace-line.loop{border-left-color:var(--gold);background:#fbf0d7;color:#7a5a1f;font-weight:700}
+  .trace-line.ok{border-left-color:var(--green);background:#eff5eb;color:#345c32;font-weight:600}
+  .trace-line.bad{border-left-color:var(--red);background:#fbebe7;color:#8c2a1e;font-weight:600}
+  .trace-outcome{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid currentColor;border-radius:4px;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase}
+  .log-title{font-family:Georgia,serif;font-weight:700;margin:14px 0 6px;font-size:14px;border-top:1px dashed var(--line);padding-top:9px}
+  .event-log{font-size:12.2px;color:var(--ink-soft);display:flex;flex-direction:column;gap:3px}
+  .event-log .ev{display:flex;gap:6px} .event-log .ev time{color:#9a8567;min-width:34px;font-variant-numeric:tabular-nums}
+
+  .edit-note{font-size:12px;color:var(--ink-soft);margin-bottom:8px;font-style:italic}
+  .rules-list{display:flex;flex-direction:column;gap:6px}
+  .rule-row{display:flex;gap:7px;align-items:flex-start;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:7px 7px 7px 8px;box-shadow:0 1px 0 #e3d4b7}
+  .rule-main{display:flex;gap:7px;min-width:0;flex:1}
+  .rule-code{font-family:Georgia,serif;font-weight:700;color:var(--red);font-size:14px;min-width:24px}
+  .rule-text{font-size:12.8px;line-height:1.32}
+  .rule-meta{font-size:11.2px;color:var(--ink-soft);margin-top:2px}
+  .rule-actions{display:flex;gap:3px;flex:0 0 auto}
+  .icon-btn{width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:5px;background:#fffaf0;font-size:12px;line-height:1;color:var(--ink);box-shadow:0 1px 0 #dccdae}
+  .icon-btn:hover:not(:disabled){background:#fff}
+  .icon-btn:disabled{opacity:.3}
+  .lib-row{display:flex;align-items:center;gap:8px;background:rgba(255,250,240,.55);border:1px dashed var(--line);border-radius:8px;padding:7px 8px}
+  .lib-row .rule-main{opacity:.92}
+  .lib-row .rule-code{color:var(--ink-soft)}
+  .library-title{font-family:Georgia,serif;font-weight:700;margin:12px 0 6px;font-size:14px;border-top:1px dashed var(--line);padding-top:9px}
+  .codex-box{margin-top:11px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(232,220,196,.42);font-size:12.5px;color:#4b4034}
+  .codex-box strong{color:var(--ink)}
+
+  .help-panel{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,250,240,.92);box-shadow:var(--shadow);font-size:13.5px}
+  .help-panel h3{margin:0 0 6px;font-family:Georgia,serif;font-size:17px}
+  .help-panel ol{margin:6px 0 4px 20px;padding:0;display:flex;flex-direction:column;gap:4px}
+  .help-panel p{margin:4px 0 0;color:var(--ink-soft)}
+  .ended-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;background:#fbf0d7;font-weight:600}
+  .ended-banner .btn{flex:0 0 auto}
+
+  .overlay{position:fixed;inset:0;background:rgba(43,37,32,.58);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;overflow:auto}
+  .modal-card{width:min(720px,100%);background:var(--paper-2);border:2px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 18px 60px rgba(20,12,4,.35)}
+  .modal-card.intro{width:min(660px,100%)}
+  .modal-card h2{margin:4px 0 8px;font-family:Georgia,serif;font-size:26px;letter-spacing:.4px}
+  .modal-kicker{font-size:11.5px;text-transform:uppercase;letter-spacing:1.4px;color:var(--red);font-weight:700}
+  .modal-lead{font-size:14px;color:#40362c;margin:0 0 10px}
+  .intro-steps{margin:10px 0 14px;padding:10px 12px;background:rgba(232,220,196,.45);border:1px dashed var(--line);border-radius:8px;font-size:13.5px}
+  .intro-steps strong{color:var(--red)}
+  .modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .modal-trace{font-family:Consolas,monospace;font-size:12.4px;background:#f3ead8;border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin:8px 0;color:#4b4034}
+  .modal-reward{font-size:13px;margin:8px 0 12px;color:#5a4620}
+  .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+  .choice-btn{text-align:left;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:4px;box-shadow:0 2px 0 #d9c9a8}
+  .choice-btn strong{font-size:14.5px} .choice-btn span{font-size:12px;color:var(--ink-soft);line-height:1.35}
+  .choice-btn:hover{border-color:var(--red);transform:translateY(-1px)}
+  .choice-btn.citizen:hover{border-color:var(--green)}
+  .choice-btn.system:hover{border-color:var(--red)}
+  .modal-card .btn.ghost{margin-top:2px}
+
+  .report-stamps{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+  .stamp{display:inline-flex;flex-direction:column;align-items:center;gap:2px;border:2px solid currentColor;border-radius:7px;padding:7px 12px;font-family:Georgia,serif;font-weight:700;letter-spacing:.6px;transform:rotate(-2deg);font-size:14px}
+  .stamp.ok{color:var(--green)} .stamp.fail{color:var(--red)} .stamp.gold{color:#8a641f}
+  .stamp small{font-family:"Segoe UI",sans-serif;font-weight:600;font-size:10.5px;letter-spacing:.2px;opacity:.8;text-transform:uppercase}
+  .report-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .report-stat{background:rgba(232,220,196,.4);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .report-stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft)}
+  .report-stat .v{font-weight:700;font-size:16px;margin-top:1px}
+  .report-list{margin:8px 0 6px;padding-left:20px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+  .report-list .muted{color:var(--ink-soft)}
+  .report-verdict{margin:10px 0 2px;padding:10px 12px;border-radius:8px;background:#f3ead8;border-left:4px solid var(--ink-soft);font-weight:600}
+  .report-verdict.good{border-left-color:var(--green);background:#eff5eb}
+  .report-verdict.bad{border-left-color:var(--red);background:#fbebe7}
+
+  .auto-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(960px,calc(100% - 24px));background:#2b2520;color:#fff8e8;padding:12px 15px;border-radius:12px;z-index:150;box-shadow:0 10px 34px rgba(0,0,0,.35);display:flex;gap:14px;align-items:center}
+  .auto-bar .step{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#e2c27e;font-weight:700;flex:0 0 auto;max-width:130px;line-height:1.3}
+  .auto-bar .text{font-size:14px;line-height:1.4}
+  .auto-bar .btn.small{margin-left:auto;flex:0 0 auto;background:transparent;color:#fff8e8;border-color:rgba(255,248,232,.35);box-shadow:none}
+  .auto-bar .btn.small:hover{background:rgba(255,255,255,.1)}
+
+  @media (max-width:1160px){
+    .layout{grid-template-columns:300px minmax(0,1fr)}
+    .rules-panel{grid-column:1 / -1}
+  }
+  @media (max-width:780px){
+    .layout{grid-template-columns:1fr}
+    .brand h1{font-size:27px}
+    .choice-grid,.report-stats{grid-template-columns:1fr}
+    .app{padding:12px 12px 130px}
+    .auto-bar{flex-wrap:wrap;gap:8px}
+    .auto-bar .step{max-width:none}
+    .auto-bar .btn.small{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>СВОД АБСУРДОВ</h1>
+      <div class="sub">мини-демка · <strong>Ты — не чиновник. Ты — система.</strong></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" data-action="toggle-help">Как играть</button>
+      <button class="btn" data-action="auto-start">Смотреть авто-демо</button>
+    </div>
+  </header>
+
+  <div class="metrics" id="metricsBar">
+    <div class="metric"><span class="k">План</span><span class="v" id="planValue">0/3</span></div>
+    <div class="metric"><span class="k">Порядок</span><span class="v" id="orderValue">100</span></div>
+    <div class="metric"><span class="k">Бумага</span><span class="v" id="paperValue">30</span></div>
+    <div class="metric gold"><span class="k">Наука</span><span class="v" id="scienceValue">0</span></div>
+    <div class="metric gold"><span class="k">Печать</span><span class="v" id="sealsValue">3</span></div>
+    <div class="metric"><span class="k">Таймер</span><span class="v" id="timerValue">01:30</span></div>
+  </div>
+
+  <div id="helpPanel" class="help-panel hidden">
+    <h3>Как играть</h3>
+    <ol>
+      <li><strong>Свод указов</strong> читается сверху вниз. Дело выполняет первый подходящий параграф и возвращается в начало списка.</li>
+      <li>Если правила противоречат друг другу, дело <strong>зацикливается</strong>. Пока оно в цикле, растёт «научный интерес» — успей поставить <strong>Личную печать</strong> и оформить прецедент.</li>
+      <li>Переставляй параграфы <strong>на ходу</strong> — кнопки ↑ / ↓ сразу пересчитывают все дела в зале. Следи за планом, Порядком и бумагой.</li>
+    </ol>
+    <p>Цель смены: закрыть хотя бы 3 дела из 4 и не уронить Порядок ниже 60. В конце — отчёт Министерства.</p>
+  </div>
+
+  <div id="endedBanner" class="ended-banner hidden">
+    <span>Смена окончена. Можно разобрать полёт мысли или начать заново.</span>
+    <button class="btn primary" data-action="restart">Сыграть ещё раз</button>
+  </div>
+
+  <main class="layout">
+    <section class="panel hall-panel">
+      <div class="panel-title">
+        <h2>Зал ожидания</h2>
+        <span class="hint" id="hallHint">4 гражданина</span>
+      </div>
+      <div id="hallList" class="hall-list"></div>
+    </section>
+
+    <section class="panel center-panel">
+      <div class="panel-title">
+        <h2 id="traceTitle">Почему?</h2>
+        <span class="hint" id="traceBadge"></span>
+      </div>
+      <div id="traceLines" class="trace-lines"></div>
+      <div class="log-title">Журнал смены</div>
+      <div id="eventLog" class="event-log"></div>
+    </section>
+
+    <aside class="panel rules-panel">
+      <div class="panel-title">
+        <h2>Свод указов</h2>
+        <span class="hint" id="slotsValue">Слотов: 3/4</span>
+      </div>
+      <div id="editNote" class="edit-note"></div>
+      <div id="rulesActive" class="rules-list"></div>
+      <div class="library-title">Библиотека параграфов</div>
+      <div id="rulesLibrary" class="rules-list"></div>
+      <div class="codex-box"><strong>Кодекс:</strong> есть справка о личности → одобрить; иначе → отказать.</div>
+    </aside>
+  </main>
+</div>
+
+<div id="introOverlay" class="overlay">
+  <div class="modal-card intro">
+    <div class="modal-kicker">Мини-демка · один рабочий день</div>
+    <h2>Свод абсурдов</h2>
+    <p class="modal-lead">Ты — начальник Экспериментального отдела. Не проверяй бумажки — <strong>переписывай правила</strong>, через которые проходят граждане, и оформляй правовые тупики как научные прецеденты.</p>
+    <div class="intro-steps">
+      <strong>В демке:</strong> 4 гражданина, 3 активных параграфа и один Кодекс. Переставь правила — и посмотри, кто пройдёт, кто застрянет, а кто попадёт в цикл.<br>
+      <strong>Спойлер:</strong> §1 выдаёт справку, §2 её изымает. Что из этого получится — увидишь через пару секунд.
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" data-action="intro-play">Играть самому</button>
+      <button class="btn gold" data-action="intro-auto">Смотреть авто-демо</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalOverlay" class="overlay hidden">
+  <div class="modal-card" id="modalBox"></div>
+</div>
+
+<div id="reportOverlay" class="overlay hidden">
+  <div class="modal-card" id="reportBox"></div>
+</div>
+
+<div id="autoEndOverlay" class="overlay hidden">
+  <div class="modal-card" id="autoEndBox"></div>
+</div>
+
+<div id="autoBar" class="auto-bar hidden">
+  <div class="step" id="autoStep">Авто-демо</div>
+  <div class="text" id="autoText"></div>
+  <button class="btn small" data-action="auto-skip">Пропустить → играть</button>
+</div>
+
+<script>
+'use strict';
+
+const DOC_LABELS = { 'паспорт': 'паспорт', 'справка': 'справка о личности' };
+
+const RULES = {
+  r1: {
+    id: 'r1', code: '§1', text: 'Если нет справки о личности → выдать справку о личности',
+    cost: 1, time: 1200,
+    cond: c => !c.docs.has('справка'),
+    wouldChange: c => !c.docs.has('справка'),
+    apply: c => { c.docs.add('справка'); return 'выдана справка о личности'; }
+  },
+  r2: {
+    id: 'r2', code: '§2', text: 'Если есть справка о личности → изъять справку о личности',
+    cost: 1, time: 1200,
+    cond: c => c.docs.has('справка'),
+    wouldChange: c => c.docs.has('справка'),
+    apply: c => { c.docs.delete('справка'); return 'справка о личности изъята'; }
+  },
+  r3: {
+    id: 'r3', code: '§3', text: 'Если возраст ≥ 60 → одобрить',
+    cost: 0, time: 1000, outcome: 'approved',
+    cond: c => c.age >= 60,
+    wouldChange: () => true
+  },
+  r4: {
+    id: 'r4', code: '§4', text: 'Если гражданин — ветеран → одобрить',
+    cost: 0, time: 1000, outcome: 'approved',
+    cond: c => c.tags.includes('ветеран'),
+    wouldChange: () => true
+  },
+  r5: {
+    id: 'r5', code: '§5', text: 'Если гражданин — предприниматель → одобрить',
+    cost: 0, time: 1000, outcome: 'approved',
+    cond: c => c.tags.includes('предприниматель'),
+    wouldChange: () => true
+  }
+};
+
+const CASE_DEFS = [
+  { id: 'c1', name: 'Клавдия Захаровна', age: 74, job: 'пенсионерка', tags: ['пенсионерка'], docs: ['паспорт'], avatarColor: '#b4533c' },
+  { id: 'c2', name: 'Аркадий Ильич', age: 43, job: 'предприниматель', tags: ['предприниматель'], docs: ['паспорт'], avatarColor: '#6b7a4a' },
+  { id: 'c3', name: 'Марья Семёновна', age: 58, job: 'библиотекарь', tags: ['библиотекарь'], docs: ['паспорт', 'справка'], avatarColor: '#5d6f8a' },
+  { id: 'c4', name: 'Пётр Петрович', age: 38, job: 'ветеран', tags: ['ветеран'], docs: ['паспорт'], avatarColor: '#8a6b4a' }
+];
+
+const state = {
+  activeOrder: ['r1', 'r2', 'r3'], slots: 4,
+  plan: 0, planTarget: 3, order: 100, paper: 30, science: 0, seals: 3, timeLeft: 90,
+  cases: [], activeCaseId: null, activeAction: null,
+  center: null, events: [], precedents: [], reportReason: null,
+  dayStarted: false, dayEnded: false, screen: 'idle', introOpen: true, auto: false, autoFail: false,
+  modalCaseId: null
+};
+
+let lastTick = performance.now();
+let autoRunId = 0;
+
+function el(id) { return document.getElementById(id); }
+function esc(v) { return String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+function initials(name) { return name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase(); }
+function stateKey(c) { return [...c.docs].sort().join('|') + '#' + c.tags.slice().sort().join('|'); }
+function formatTimer(sec) { const v = Math.max(0, Math.ceil(sec)); return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); }
+function formatDuration(ms) { const s = ms / 1000; return (Number.isInteger(s) ? String(s) : s.toFixed(1).replace('.', ',')) + ' с'; }
+function getCase(id) { return state.cases.find(c => c.id === id) || null; }
+function isEditable() { return state.dayStarted && !state.dayEnded && state.screen === 'running' && !state.auto; }
+
+function initCases() {
+  state.cases = CASE_DEFS.map(def => ({
+    ...def, tags: [...def.tags], docs: new Set(def.docs), patience: 100, status: 'waiting',
+    loopInterest: 0, seen: new Set(), trace: [], activeLabel: null
+  }));
+}
+
+function resetGame() {
+  state.activeOrder = ['r1', 'r2', 'r3'];
+  state.plan = 0; state.planTarget = 3; state.order = 100; state.paper = 30;
+  state.science = 0; state.seals = 3; state.timeLeft = 90;
+  state.activeCaseId = null; state.activeAction = null; state.center = null;
+  state.events = []; state.precedents = []; state.reportReason = null;
+  state.dayStarted = false; state.dayEnded = false;
+  state.screen = 'idle'; state.introOpen = true; state.auto = false; state.autoFail = false;
+  state.modalCaseId = null;
+  initCases();
+  hideAutoBar();
+  lastTick = performance.now();
+  renderAll();
+}
+
+function findNextAction(c) {
+  for (const id of state.activeOrder) {
+    const rule = RULES[id];
+    if (rule.cond(c) && rule.wouldChange(c)) {
+      return { rule, outcome: rule.outcome || null };
+    }
+  }
+  const approve = c.docs.has('справка');
+  return { rule: null, outcome: approve ? 'approved' : 'rejected', codex: true };
+}
+
+function pushLine(c, text) {
+  c.trace.push(text);
+  if (state.center && state.center.id === c.id) {
+    state.center.lines = c.trace.slice();
+  }
+}
+
+function setCenterForCase(c, outcome, source) {
+  state.center = { id: c.id, name: c.name, lines: c.trace.slice(), outcome: outcome || null, source: source || null };
+}
+
+function logEvent(text) {
+  const elapsed = Math.max(0, 90 - state.timeLeft);
+  state.events.unshift({ time: formatTimer(elapsed), text });
+  if (state.events.length > 12) state.events.length = 12;
+}
+
+function startAction(c) {
+  if (!c.seen) c.seen = new Set();
+  if (c.seen.size === 0) c.seen.add(stateKey(c));
+  const next = findNextAction(c);
+  c.status = 'active';
+  c.activeLabel = next.codex ? 'Кодекс' : next.rule.code;
+  state.activeCaseId = c.id;
+  setCenterForCase(c);
+  const action = {
+    caseId: c.id,
+    ruleId: next.rule ? next.rule.id : null,
+    codex: !!next.codex,
+    outcome: next.outcome || null,
+    startAt: performance.now(),
+    duration: next.codex ? 800 : next.rule.time,
+    progress: 0,
+    needSupply: false
+  };
+  if (next.rule && next.rule.cost > state.paper) {
+    action.needSupply = true;
+    action.duration = 900;
+    pushLine(c, 'Не хватает бумаги на ' + next.rule.code + ' — экстренная закупка…');
+  }
+  state.activeAction = action;
+  renderAll();
+}
+
+function completeAction() {
+  const a = state.activeAction;
+  if (!a) return;
+  const c = getCase(a.caseId);
+  if (!c) { state.activeAction = null; state.activeCaseId = null; renderAll(); return; }
+  if (a.needSupply) {
+    state.paper += 5;
+    pushLine(c, 'Экстренная закупка: +5 бумаги');
+    state.activeAction = null; state.activeCaseId = null;
+    c.status = 'waiting'; c.activeLabel = null;
+    renderAll();
+    return;
+  }
+  const rule = a.ruleId ? RULES[a.ruleId] : null;
+  if (rule && rule.cost) state.paper = Math.max(0, state.paper - rule.cost);
+  state.activeAction = null; state.activeCaseId = null;
+  if (a.outcome) {
+    closeCase(c, a.outcome, rule ? rule.code : 'Кодекс');
+    return;
+  }
+  const desc = rule.apply(c);
+  pushLine(c, rule.code + ': ' + desc);
+  const key = stateKey(c);
+  c.activeLabel = null;
+  if (c.seen.has(key)) {
+    c.status = 'loop';
+    c.loopInterest = 0;
+    pushLine(c, 'Состояние повторилось → ЦИКЛ');
+    logEvent(c.name + ': цикл (' + rule.code + ')');
+    renderAll();
+    return;
+  }
+  c.seen.add(key);
+  c.status = 'waiting';
+  renderAll();
+}
+
+function closeCase(c, outcome, source) {
+  const idx = state.cases.indexOf(c);
+  if (idx < 0) return;
+  state.cases.splice(idx, 1);
+  state.plan += 1;
+  if (outcome === 'approved') state.order = Math.min(100, state.order + 2);
+  else state.order = Math.max(0, state.order - 2);
+  pushLine(c, source + ': ' + (outcome === 'approved' ? 'ОДОБРЕНО' : 'ОТКАЗАНО'));
+  setCenterForCase(c, outcome, source);
+  logEvent(c.name + ': ' + (outcome === 'approved' ? 'одобрено' : 'отказано') + ' (' + source + ')');
+  if (state.activeAction && state.activeAction.caseId === c.id) { state.activeAction = null; state.activeCaseId = null; }
+  renderAll();
+  if (state.cases.length === 0) endDay('done');
+}
+
+function handleBreakdown(c) {
+  if (!state.cases.includes(c)) return;
+  pushLine(c, 'Терпение 0 → СРЫВ');
+  state.order = Math.max(0, state.order - 8);
+  logEvent(c.name + ': срыв, Порядок −8');
+  state.cases = state.cases.filter(x => x !== c);
+  if (state.activeAction && state.activeAction.caseId === c.id) { state.activeAction = null; state.activeCaseId = null; }
+  setCenterForCase(c, 'broken');
+  renderAll();
+  if (state.cases.length === 0) endDay('done');
+}
+
+function replanAfterRuleChange() {
+  if (!state.dayStarted || state.dayEnded) { renderAll(); return; }
+  state.activeAction = null; state.activeCaseId = null;
+  for (const c of state.cases) {
+    c.status = 'waiting'; c.activeLabel = null; c.loopInterest = 0; c.seen = new Set();
+  }
+  renderAll();
+}
+
+function tick() {
+  const now = performance.now();
+  if (!state.dayStarted || state.dayEnded || state.screen !== 'running') { lastTick = now; return; }
+  const dt = Math.min(0.2, (now - lastTick) / 1000);
+  lastTick = now;
+  state.timeLeft -= dt;
+  if (state.timeLeft <= 0) { state.timeLeft = 0; tickUI(); endDay('time'); return; }
+  for (const c of [...state.cases]) {
+    if (!state.cases.includes(c)) continue;
+    const drain = c.status === 'loop' ? 4 : 0.8;
+    c.patience = Math.max(0, c.patience - drain * dt);
+    if (c.status === 'loop') c.loopInterest = Math.min(100, c.loopInterest + 25 * dt);
+    if (c.patience <= 0) {
+      handleBreakdown(c);
+      if (state.screen !== 'running') return;
+    }
+  }
+  if (!state.dayStarted || state.dayEnded || state.screen !== 'running') { tickUI(); return; }
+  if (state.activeAction) {
+    const a = state.activeAction;
+    a.progress = Math.min(1, (now - a.startAt) / a.duration);
+    if ((now - a.startAt) >= a.duration) completeAction();
+  } else if (!state.activeCaseId) {
+    const next = state.cases.find(c => c.status === 'waiting');
+    if (next) startAction(next);
+    else if (state.cases.length === 0) endDay('done');
+  }
+  tickUI();
+}
+
+function tickUI() {
+  const timer = el('timerValue');
+  if (timer) timer.textContent = formatTimer(state.timeLeft);
+  for (const c of state.cases) {
+    const pFill = document.querySelector('[data-patience-fill="' + c.id + '"]');
+    if (pFill) {
+      pFill.style.width = c.patience + '%';
+      if (pFill.parentElement) pFill.parentElement.classList.toggle('low', c.patience < 25);
+    }
+    const pNum = document.querySelector('[data-patience-num="' + c.id + '"]');
+    if (pNum) pNum.textContent = Math.ceil(c.patience) + '%';
+    const iFill = document.querySelector('[data-interest-fill="' + c.id + '"]');
+    if (iFill) iFill.style.width = c.loopInterest + '%';
+    const iNum = document.querySelector('[data-interest-num="' + c.id + '"]');
+    if (iNum) iNum.textContent = Math.round(c.loopInterest) + '%';
+    if (state.activeAction && state.activeAction.caseId === c.id) {
+      const aFill = document.querySelector('[data-action-fill="' + c.id + '"]');
+      if (aFill) aFill.style.width = Math.round((state.activeAction.progress || 0) * 100) + '%';
+    }
+  }
+}
+
+function beginSimulation() {
+  state.introOpen = false; state.dayStarted = true; state.dayEnded = false; state.screen = 'running';
+  state.timeLeft = 90; lastTick = performance.now();
+  renderAll();
+}
+
+function endDay(reason) {
+  if (state.dayEnded) return;
+  state.dayEnded = true; state.activeAction = null; state.activeCaseId = null;
+  state.screen = 'report'; state.reportReason = reason;
+  if (state.auto) {
+    autoRunId++;
+    state.auto = false;
+    hideAutoBar();
+  }
+  renderAll();
+}
+
+function renderAll() {
+  renderMetrics();
+  renderHall();
+  renderRules();
+  renderCenter();
+  renderLog();
+  renderOverlays();
+  tickUI();
+}
+
+function renderMetrics() {
+  const planShown = state.plan > state.planTarget
+    ? state.planTarget + '/' + state.planTarget + ' +' + (state.plan - state.planTarget)
+    : state.plan + '/' + state.planTarget;
+  el('planValue').textContent = planShown;
+  el('orderValue').textContent = Math.round(state.order);
+  el('paperValue').textContent = state.paper;
+  el('scienceValue').textContent = state.science;
+  el('sealsValue').textContent = state.seals;
+  const orderMetric = el('orderValue').parentElement;
+  if (orderMetric) {
+    orderMetric.classList.toggle('warn', state.order < 60);
+    orderMetric.classList.toggle('good', state.order >= 60);
+  }
+  el('hallHint').textContent = state.cases.length ? state.cases.length + ' в зале' : 'зал пуст';
+}
+
+function renderHall() {
+  const hall = el('hallList');
+  if (!state.cases.length) {
+    hall.innerHTML = '<div class="empty-note">В зале нет дел. ' + (state.dayEnded ? 'Смена окончена — открой отчёт Министерства.' : 'Ждём следующего гражданина…') + '</div>';
+    return;
+  }
+  hall.innerHTML = state.cases.map(c => {
+    const codexOk = c.docs.has('справка');
+    const docsLabel = [...c.docs].map(d => DOC_LABELS[d] || d).join(', ');
+    const loop = c.status === 'loop';
+    const active = c.status === 'active';
+    let status = '';
+    if (loop) {
+      status = '<div class="loop-note">Цикл! Состояние повторяется.</div>' +
+        '<div class="interest-row"><span>Научный интерес</span><span data-interest-num="' + c.id + '">' + Math.round(c.loopInterest) + '%</span></div>' +
+        '<div class="bar interest"><div class="fill" data-interest-fill="' + c.id + '" style="width:' + c.loopInterest + '%"></div></div>' +
+        '<button class="btn gold stamp-btn" data-action="stamp" data-case-id="' + c.id + '"' + ((state.seals <= 0 || state.auto) ? ' disabled' : '') + '>Оформить прецедент<span class="seal-left">печать: 1</span></button>';
+    } else if (active) {
+      status = '<div class="status-line">Выполняется ' + esc(c.activeLabel || '…') + '</div>' +
+        '<div class="bar action" style="margin-top:4px"><div class="fill" data-action-fill="' + c.id + '" style="width:0%"></div></div>';
+    } else {
+      status = '<div class="status-line muted">Ждёт окна</div>';
+    }
+    return '<article class="case-card ' + (loop ? 'looped ' : '') + (active ? 'active' : '') + '" data-action="select-case" data-case-id="' + c.id + '">' +
+      '<div class="case-head"><div class="avatar" style="background:' + c.avatarColor + '">' + esc(initials(c.name)) + '</div>' +
+      '<div class="case-title"><strong>' + esc(c.name) + '</strong><span>' + c.age + ' лет · ' + esc(c.job) + '</span></div></div>' +
+      '<div class="case-body">' +
+      '<div class="case-row"><span class="label">Документы:</span> ' + esc(docsLabel || 'нет') + '</div>' +
+      '<div class="case-row"><span class="label">Просит:</span> справку о личности</div>' +
+      '<div class="case-row codex-hint ' + (codexOk ? 'good' : 'bad') + '">По Кодексу: ' + (codexOk ? 'одобрить' : 'отказать') + '</div>' +
+      '<div class="patience-row"><span class="label">Терпение</span><span data-patience-num="' + c.id + '">' + Math.ceil(c.patience) + '%</span></div>' +
+      '<div class="bar patience"><div class="fill" data-patience-fill="' + c.id + '" style="width:' + c.patience + '%"></div></div>' +
+      status + '</div></article>';
+  }).join('');
+}
+
+function renderRules() {
+  el('slotsValue').textContent = 'Слотов: ' + state.activeOrder.length + '/' + state.slots;
+  const editable = isEditable();
+  let note = 'Правила читаются сверху вниз. Переставляй на ходу.';
+  if (state.auto) note = 'Авто-демо: правка недоступна.';
+  else if (state.dayEnded) note = 'Смена окончена.';
+  else if (!state.dayStarted) note = 'Нажми «Играть самому» или «Смотреть авто-демо».';
+  el('editNote').textContent = note;
+
+  const active = state.activeOrder.map((id, i) => {
+    const r = RULES[id];
+    const upDisabled = !editable || i === 0;
+    const downDisabled = !editable || i === state.activeOrder.length - 1;
+    return '<div class="rule-row">' +
+      '<div class="rule-main"><span class="rule-code">' + r.code + '</span><div>' +
+      '<div class="rule-text">' + esc(r.text) + '</div>' +
+      '<div class="rule-meta">' + (r.cost ? r.cost + ' бумага' : 'без бумаги') + ' · ' + formatDuration(r.time) + '</div>' +
+      '</div></div>' +
+      '<div class="rule-actions">' +
+      '<button class="icon-btn" data-action="move-up" data-rule-id="' + id + '" title="Выше"' + (upDisabled ? ' disabled' : '') + '>↑</button>' +
+      '<button class="icon-btn" data-action="move-down" data-rule-id="' + id + '" title="Ниже"' + (downDisabled ? ' disabled' : '') + '>↓</button>' +
+      '<button class="icon-btn" data-action="remove-rule" data-rule-id="' + id + '" title="Убрать в библиотеку"' + (!editable ? ' disabled' : '') + '>×</button>' +
+      '</div></div>';
+  }).join('');
+  el('rulesActive').innerHTML = active || '<div class="empty-note">В Своде нет активных параграфов — работает только Кодекс.</div>';
+
+  const inactive = Object.keys(RULES).filter(id => !state.activeOrder.includes(id));
+  const slotsFull = state.activeOrder.length >= state.slots;
+  el('rulesLibrary').innerHTML = inactive.length
+    ? inactive.map(id => {
+        const r = RULES[id];
+        const disabled = !editable || slotsFull;
+        return '<div class="lib-row">' +
+          '<div class="rule-main"><span class="rule-code">' + r.code + '</span><div>' +
+          '<div class="rule-text">' + esc(r.text) + '</div>' +
+          '<div class="rule-meta">' + (r.cost ? r.cost + ' бумага' : 'без бумаги') + ' · ' + formatDuration(r.time) + '</div>' +
+          '</div></div>' +
+          '<button class="btn small" data-action="add-rule" data-rule-id="' + id + '"' + (disabled ? ' disabled' : '') + '>Добавить</button></div>';
+      }).join('')
+    : '<div class="empty-note">Все параграфы уже в Своде.</div>';
+}
+
+function renderCenter() {
+  const title = el('traceTitle');
+  const badge = el('traceBadge');
+  const lines = el('traceLines');
+  if (!state.center) {
+    title.textContent = 'Почему?';
+    badge.textContent = '';
+    let msg = 'Нажми «Играть самому» или «Смотреть авто-демо».';
+    if (state.dayEnded) msg = 'Смена окончена. Открой отчёт Министерства.';
+    else if (state.dayStarted) msg = 'Выбери дело слева — здесь появится трассировка.';
+    lines.innerHTML = '<div class="empty-note">' + msg + '</div>';
+    return;
+  }
+  title.textContent = 'Почему? — ' + state.center.name;
+  const outMap = { approved: 'ОДОБРЕНО', rejected: 'ОТКАЗАНО', broken: 'СРЫВ' };
+  badge.textContent = state.center.outcome ? (outMap[state.center.outcome] || '') : '';
+  if (!state.center.lines.length) {
+    lines.innerHTML = '<div class="empty-note">Дело ещё не сделало ни шага. Ждём окна.</div>';
+    return;
+  }
+  lines.innerHTML = state.center.lines.map(line => {
+    const l = String(line);
+    let cls = '';
+    if (/ЦИКЛ|повторилось/.test(l)) cls = ' loop';
+    else if (/ОДОБРЕНО/.test(l)) cls = ' ok';
+    else if (/ОТКАЗАНО|СРЫВ/.test(l)) cls = ' bad';
+    return '<div class="trace-line' + cls + '">' + esc(l) + '</div>';
+  }).join('');
+}
+
+function renderLog() {
+  const log = el('eventLog');
+  if (!state.events.length) {
+    log.innerHTML = '<div class="ev" style="color:#9a8567">Событий пока нет.</div>';
+    return;
+  }
+  log.innerHTML = state.events.slice(0, 8).map(ev =>
+    '<div class="ev"><time>' + esc(ev.time) + '</time><span>' + esc(ev.text) + '</span></div>'
+  ).join('');
+}
+
+function renderOverlays() {
+  el('introOverlay').classList.toggle('hidden', !state.introOpen);
+  el('modalOverlay').classList.toggle('hidden', state.screen !== 'modal');
+  el('reportOverlay').classList.toggle('hidden', state.screen !== 'report');
+  el('autoEndOverlay').classList.toggle('hidden', state.screen !== 'autoHandoff');
+  el('endedBanner').classList.toggle('hidden', state.screen !== 'ended');
+  if (state.screen === 'modal') renderModal();
+  if (state.screen === 'report') renderReport();
+  if (state.screen === 'autoHandoff') renderAutoEnd();
+}
+
+function renderModal() {
+  const c = getCase(state.modalCaseId);
+  if (!c) {
+    state.modalCaseId = null;
+    if (state.screen === 'modal') state.screen = 'running';
+    el('modalOverlay').classList.add('hidden');
+    return;
+  }
+  const reward = Math.max(5, Math.round(30 * c.loopInterest / 100));
+  el('modalBox').innerHTML = '<div class="modal-kicker">Личная печать · прецедент</div>' +
+    '<h2>Оформить прецедент?</h2>' +
+    '<p class="modal-lead"><strong>' + esc(c.name) + '</strong> не может выйти из цикла в вашем Своде. Разъяснение начальника остановит дело и попадёт в Свод абсурдов.</p>' +
+    '<div class="modal-trace">' + c.trace.slice(-4).map(esc).join('<br>') + '</div>' +
+    '<div class="modal-reward">Научный интерес: ' + Math.round(c.loopInterest) + '% → <strong>Наука +' + reward + '</strong>. Личная печать: −1.</div>' +
+    '<div class="choice-grid">' +
+    '<button class="choice-btn citizen" data-action="resolve" data-kind="citizen"><strong>В пользу просителя</strong><span>Одобрить. Порядок +2. Гражданин уходит довольным.</span></button>' +
+    '<button class="choice-btn system" data-action="resolve" data-kind="system"><strong>В пользу системы</strong><span>Отказать. Порядок −2. Гражданин уходит с жалобой.</span></button>' +
+    '</div>' +
+    '<button class="btn ghost" data-action="modal-cancel">Отмена</button>';
+}
+
+function renderReport() {
+  const planOk = state.plan >= state.planTarget;
+  const orderOk = state.order >= 60;
+  const ok = planOk && orderOk;
+  const remaining = state.cases.length;
+  const precedents = state.precedents.length
+    ? state.precedents.map(p => '<li><strong>' + esc(p.title) + '</strong> — ' + esc(p.citizen) + ', ' + esc(p.ruling) + ' · Наука +' + p.points + '</li>').join('')
+    : '<li class="muted">Прецедентов нет. Министерство называет это «скучной стабильностью».</li>';
+  const stampPlan = planOk
+    ? '<div class="stamp ok">ПЛАН ВЫПОЛНЕН<small>' + state.plan + ' из 4 · цель ' + state.planTarget + '</small></div>'
+    : '<div class="stamp fail">ПЛАН НЕ ВЫПОЛНЕН<small>' + state.plan + ' из 4 · цель ' + state.planTarget + '</small></div>';
+  const stampOrder = orderOk
+    ? '<div class="stamp ok">ПОРЯДОК СОБЛЮДЁН<small>' + Math.round(state.order) + ' / 100</small></div>'
+    : '<div class="stamp fail">ПОРЯДОК НАРУШЕН<small>' + Math.round(state.order) + ' / 100</small></div>';
+  const stampSci = state.science > 0
+    ? '<div class="stamp gold">НАУКА +' + state.science + '<small>прецедентов: ' + state.precedents.length + '</small></div>'
+    : '<div class="stamp gold">НАУКИ НЕТ<small>скучная стабильность</small></div>';
+  const verdict = ok
+    ? '<div class="report-verdict good">Смена принята. Министерство довольно (пока что).</div>'
+    : '<div class="report-verdict bad">Смена не принята. Министерство хмурится.</div>';
+  const extra = remaining > 0 ? '<div class="report-stat"><div class="k">Осталось в зале</div><div class="v">' + remaining + '</div></div>' : '';
+  el('reportBox').innerHTML = '<div class="modal-kicker">Вечерний отчёт</div>' +
+    '<h2>Смена окончена</h2>' +
+    '<div class="report-stamps">' + stampPlan + stampOrder + stampSci + '</div>' +
+    '<div class="report-stats">' +
+    '<div class="report-stat"><div class="k">Наука</div><div class="v">+' + state.science + '</div></div>' +
+    '<div class="report-stat"><div class="k">Закрыто дел</div><div class="v">' + state.plan + ' из 4</div></div>' +
+    '<div class="report-stat"><div class="k">Порядок</div><div class="v">' + Math.round(state.order) + '</div></div>' + extra +
+    '</div>' +
+    '<div class="modal-kicker" style="margin-top:10px">Свод абсурдов</div>' +
+    '<ul class="report-list">' + precedents + '</ul>' +
+    verdict +
+    '<p class="modal-lead" style="margin-top:10px;color:var(--ink-soft);font-size:12.5px">В полной версии дальше: выбор реформы, новое ведомство, советники и большая комиссия.</p>' +
+    '<div class="modal-actions"><button class="btn primary" data-action="restart">Сыграть ещё раз</button><button class="btn" data-action="close-report">Посмотреть поле</button></div>';
+}
+
+function renderAutoEnd() {
+  const fail = !!state.autoFail;
+  el('autoEndBox').innerHTML = '<div class="modal-kicker">Авто-демо</div>' +
+    '<h2>' + (fail ? 'Демо остановилось' : 'Дальше — сам') + '</h2>' +
+    '<p class="modal-lead">' + (fail
+      ? 'Что-то пошло не так, но игра жива. Можно продолжить вручную.'
+      : 'Ты увидел(а) ядро: правила, цикл, прецедент и перестановку. В зале ещё Аркадий и двое граждан, а §3 уже наверху. Продолжи сам.') + '</p>' +
+    '<div class="modal-actions"><button class="btn primary" data-action="auto-handoff">Продолжить самому</button>' +
+    '<button class="btn" data-action="auto-replay">Смотреть ещё раз</button></div>';
+}
+
+function moveRule(id, dir) {
+  if (!isEditable()) return;
+  const i = state.activeOrder.indexOf(id);
+  if (i < 0) return;
+  const j = i + dir;
+  if (j < 0 || j >= state.activeOrder.length) return;
+  const arr = state.activeOrder;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  replanAfterRuleChange();
+}
+
+function removeRule(id) {
+  if (!isEditable()) return;
+  state.activeOrder = state.activeOrder.filter(x => x !== id);
+  replanAfterRuleChange();
+}
+
+function addRule(id) {
+  if (!isEditable()) return;
+  if (state.activeOrder.includes(id) || state.activeOrder.length >= state.slots) return;
+  state.activeOrder.push(id);
+  replanAfterRuleChange();
+}
+
+function moveRuleToTop(id) {
+  if (!state.activeOrder.includes(id)) {
+    if (state.activeOrder.length >= state.slots) return;
+    state.activeOrder.push(id);
+  }
+  state.activeOrder = [id, ...state.activeOrder.filter(x => x !== id)];
+  replanAfterRuleChange();
+}
+
+function openPrecedentModal(caseId) {
+  const c = getCase(caseId);
+  if (!c || c.status !== 'loop' || state.seals <= 0) return;
+  setCenterForCase(c);
+  state.modalCaseId = caseId;
+  state.screen = 'modal';
+  lastTick = performance.now();
+  renderAll();
+}
+
+function closeModal() {
+  if (state.screen !== 'modal') return;
+  state.modalCaseId = null;
+  state.screen = 'running';
+  lastTick = performance.now();
+  renderAll();
+}
+
+function resolvePrecedent(kind) {
+  const c = getCase(state.modalCaseId);
+  if (!c) { closeModal(); return; }
+  if (state.seals <= 0) { closeModal(); return; }
+  const reward = Math.max(5, Math.round(30 * c.loopInterest / 100));
+  state.seals -= 1;
+  state.science += reward;
+  state.precedents.push({
+    title: 'Дело о самоотменяющейся справке',
+    citizen: c.name,
+    ruling: kind === 'citizen' ? 'в пользу просителя' : 'в пользу системы',
+    points: reward
+  });
+  logEvent(c.name + ': прецедент оформлен (' + (kind === 'citizen' ? 'проситель' : 'система') + ') · Наука +' + reward);
+  state.modalCaseId = null;
+  state.screen = 'running';
+  lastTick = performance.now();
+  closeCase(c, kind === 'citizen' ? 'approved' : 'rejected', 'Личная печать');
+  renderAll();
+}
+
+function selectCase(id) {
+  const c = getCase(id);
+  if (!c) return;
+  setCenterForCase(c);
+  renderCenter();
+}
+
+function setAutoBar(step, text) {
+  el('autoStep').textContent = 'Авто-демо · шаг ' + step + ' из 6';
+  el('autoText').textContent = text;
+  el('autoBar').classList.remove('hidden');
+}
+
+function hideAutoBar() {
+  const bar = el('autoBar');
+  if (bar) bar.classList.add('hidden');
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function waitFor(pred, timeout, runId) {
+  return new Promise(resolve => {
+    const start = performance.now();
+    const iv = setInterval(() => {
+      if (runId !== autoRunId) { clearInterval(iv); resolve(false); return; }
+      if (pred()) { clearInterval(iv); resolve(true); return; }
+      if (performance.now() - start > timeout) { clearInterval(iv); resolve(false); }
+    }, 100);
+  });
+}
+
+function autoFail(runId) {
+  if (runId !== autoRunId) return;
+  autoRunId++;
+  state.auto = false;
+  state.autoFail = true;
+  hideAutoBar();
+  if (state.screen === 'modal') state.modalCaseId = null;
+  if (state.dayEnded) state.screen = 'report';
+  else state.screen = 'autoHandoff';
+  lastTick = performance.now();
+  renderAll();
+}
+
+async function startAutoDemo() {
+  autoRunId++;
+  const runId = autoRunId;
+  resetGame();
+  state.auto = true;
+  state.autoFail = false;
+  state.introOpen = false;
+  state.screen = 'idle';
+  setAutoBar(1, 'Утро. Четыре гражданина. Справа — Свод указов: правила читаются сверху вниз.');
+  renderAll();
+  await sleep(1300);
+  if (runId !== autoRunId) return;
+  beginSimulation();
+  const okLoop = await waitFor(() => {
+    const c = getCase('c1');
+    return c && c.status === 'loop';
+  }, 12000, runId);
+  if (runId !== autoRunId) return;
+  if (!okLoop) { autoFail(runId); return; }
+  setAutoBar(2, '§1 выдал справку, §2 её изъял — и так по кругу. Клавдия Захаровна зациклилась.');
+  await sleep(1100);
+  if (runId !== autoRunId) return;
+  setAutoBar(3, 'Пока дело в цикле, растёт научный интерес. Успей поставить Личную печать.');
+  const okInterest = await waitFor(() => {
+    const c = getCase('c1');
+    return !c || c.status !== 'loop' || c.loopInterest >= 60;
+  }, 6000, runId);
+  if (runId !== autoRunId) return;
+  if (!okInterest) { autoFail(runId); return; }
+  openPrecedentModal('c1');
+  if (state.screen !== 'modal') { autoFail(runId); return; }
+  setAutoBar(4, 'Оформляем прецедент. В пользу просителя — или в пользу системы. Выбираем просителя.');
+  await sleep(1700);
+  if (runId !== autoRunId) return;
+  resolvePrecedent('citizen');
+  if (runId !== autoRunId) return;
+  await sleep(900);
+  if (runId !== autoRunId) return;
+  setAutoBar(5, 'Переставляем §3 «старше 60 → одобрить» наверх. Теперь Клавдия проходит без цикла.');
+  moveRuleToTop('r3');
+  await sleep(2800);
+  if (runId !== autoRunId) return;
+  const okLoop2 = await waitFor(() => {
+    const c = getCase('c2');
+    return c && c.status === 'loop';
+  }, 7000, runId);
+  if (runId !== autoRunId) return;
+  if (!okLoop2) { autoFail(runId); return; }
+  const c2 = getCase('c2');
+  if (c2) setCenterForCase(c2);
+  setAutoBar(6, 'Но Аркадий 43 лет всё ещё в цикле. Спасать его или изучать — твой выбор.');
+  await sleep(1300);
+  if (runId !== autoRunId) return;
+  if (state.screen !== 'running' || state.dayEnded) { autoFail(runId); return; }
+  state.autoFail = false;
+  state.screen = 'autoHandoff';
+  lastTick = performance.now();
+  hideAutoBar();
+  renderAll();
+}
+
+function handoffFromAuto() {
+  autoRunId++;
+  state.auto = false;
+  state.autoFail = false;
+  hideAutoBar();
+  state.modalCaseId = null;
+  if (state.dayEnded) {
+    state.screen = 'report';
+    renderAll();
+    return;
+  }
+  if (!state.dayStarted) { beginSimulation(); return; }
+  state.screen = 'running';
+  lastTick = performance.now();
+  renderAll();
+}
+
+function cancelAuto() {
+  autoRunId++;
+  state.auto = false;
+  state.autoFail = false;
+  hideAutoBar();
+  state.modalCaseId = null;
+  if (state.dayEnded) { state.screen = 'ended'; renderAll(); return; }
+  if (!state.dayStarted) { beginSimulation(); return; }
+  state.screen = 'running';
+  lastTick = performance.now();
+  renderAll();
+}
+
+function restartGame() {
+  autoRunId++;
+  state.auto = false;
+  resetGame();
+  state.introOpen = false;
+  beginSimulation();
+}
+
+function closeReport() {
+  state.screen = 'ended';
+  renderAll();
+}
+
+document.addEventListener('click', e => {
+  const target = e.target.closest('[data-action]');
+  if (!target || target.disabled) return;
+  const action = target.dataset.action;
+  if (action === 'intro-play') {
+    state.introOpen = false;
+    beginSimulation();
+  } else if (action === 'intro-auto' || action === 'auto-start' || action === 'auto-replay') {
+    startAutoDemo();
+  } else if (action === 'toggle-help') {
+    el('helpPanel').classList.toggle('hidden');
+  } else if (action === 'move-up') {
+    moveRule(target.dataset.ruleId, -1);
+  } else if (action === 'move-down') {
+    moveRule(target.dataset.ruleId, 1);
+  } else if (action === 'remove-rule') {
+    removeRule(target.dataset.ruleId);
+  } else if (action === 'add-rule') {
+    addRule(target.dataset.ruleId);
+  } else if (action === 'select-case') {
+    selectCase(target.dataset.caseId);
+  } else if (action === 'stamp') {
+    openPrecedentModal(target.dataset.caseId);
+  } else if (action === 'modal-cancel') {
+    closeModal();
+  } else if (action === 'resolve') {
+    resolvePrecedent(target.dataset.kind);
+  } else if (action === 'restart') {
+    restartGame();
+  } else if (action === 'close-report') {
+    closeReport();
+  } else if (action === 'auto-skip') {
+    cancelAuto();
+  } else if (action === 'auto-handoff') {
+    handoffFromAuto();
+  }
+});
+
+resetGame();
+setInterval(tick, 100);
+
+window.__svod = {
+  state,
+  resetGame,
+  beginSimulation,
+  startAutoDemo,
+  restartGame,
+  moveRuleToTop,
+  openPrecedentModal,
+  resolvePrecedent,
+  cancelAuto
+};
+</script>
+</body>
+</html>
